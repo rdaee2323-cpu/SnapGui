@@ -1,0 +1,153 @@
+--[[
+   SolarA V3 | Weapons GUI (Modern Style)
+   الحقوق: Snap:YY.WM
+--]]
+
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local TweenService = game:GetService("TweenService")
+
+local LocalPlayer = Players.LocalPlayer
+local VenderWeapons = ReplicatedStorage:WaitForChild("VenderWeapons")
+
+-- Create Screen GUI
+local screenGui = Instance.new("ScreenGui")
+screenGui.Name = "WeaponsGui"
+screenGui.ResetOnSpawn = false
+screenGui.Parent = LocalPlayer:WaitForChild("PlayerGui")
+
+-- Main Frame
+local frame = Instance.new("Frame")
+frame.Size = UDim2.new(0, 300, 0, 420)
+frame.Position = UDim2.new(0, 50, 0, 100)
+frame.BackgroundColor3 = Color3.fromRGB(30, 30, 30)
+frame.BorderSizePixel = 0
+frame.Active = true
+frame.Draggable = true
+frame.Visible = true
+frame.Parent = screenGui
+
+-- Round corners
+local corner = Instance.new("UICorner")
+corner.CornerRadius = UDim.new(0, 10)
+corner.Parent = frame
+
+-- Title with rights
+local title = Instance.new("TextLabel")
+title.Size = UDim2.new(1, 0, 0, 40)
+title.BackgroundTransparency = 1
+title.Text = "Snap:YY.WM"
+title.TextColor3 = Color3.fromRGB(0, 255, 100)
+title.Font = Enum.Font.GothamBold
+title.TextSize = 20
+title.Parent = frame
+
+-- Add glowing effect (Pulse)
+task.spawn(function()
+    while true do
+        local tweenIn = TweenService:Create(title, TweenInfo.new(1, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut), {
+            TextColor3 = Color3.fromRGB(0, 255, 0)
+        })
+        tweenIn:Play()
+        tweenIn.Completed:Wait()
+
+        local tweenOut = TweenService:Create(title, TweenInfo.new(1, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut), {
+            TextColor3 = Color3.fromRGB(0, 180, 0)
+        })
+        tweenOut:Play()
+        tweenOut.Completed:Wait()
+    end
+end)
+
+-- Scrollable area for weapon buttons
+local scrollingFrame = Instance.new("ScrollingFrame")
+scrollingFrame.Size = UDim2.new(1, -20, 1, -90)
+scrollingFrame.Position = UDim2.new(0, 10, 0, 45)
+scrollingFrame.CanvasSize = UDim2.new(0, 0, 0, 0)
+scrollingFrame.ScrollBarThickness = 6
+scrollingFrame.BackgroundTransparency = 1
+scrollingFrame.BorderSizePixel = 0
+scrollingFrame.Parent = frame
+
+local uiListLayout = Instance.new("UIListLayout")
+uiListLayout.Padding = UDim.new(0, 5)
+uiListLayout.SortOrder = Enum.SortOrder.LayoutOrder
+uiListLayout.Parent = scrollingFrame
+
+-- Update CanvasSize
+uiListLayout:GetPropertyChangedSignal("AbsoluteContentSize"):Connect(function()
+	scrollingFrame.CanvasSize = UDim2.new(0, 0, 0, uiListLayout.AbsoluteContentSize.Y + 10)
+end)
+
+-- Hide Button
+local hideBtn = Instance.new("TextButton")
+hideBtn.Size = UDim2.new(0, 90, 0, 35)
+hideBtn.Position = UDim2.new(1, -100, 1, -40)
+hideBtn.AnchorPoint = Vector2.new(0, 0)
+hideBtn.Text = "إخفاء"
+hideBtn.BackgroundColor3 = Color3.fromRGB(40, 40, 40)
+hideBtn.TextColor3 = Color3.new(1, 1, 1)
+hideBtn.Font = Enum.Font.Gotham
+hideBtn.TextSize = 16
+hideBtn.Parent = frame
+
+local hideCorner = Instance.new("UICorner")
+hideCorner.CornerRadius = UDim.new(0, 8)
+hideCorner.Parent = hideBtn
+
+-- Show Button (Circle)
+local showBtn = Instance.new("TextButton")
+showBtn.Size = UDim2.new(0, 50, 0, 50)
+showBtn.Position = UDim2.new(0, 20, 0, 100)
+showBtn.Text = "+"
+showBtn.BackgroundColor3 = Color3.fromRGB(60, 60, 60)
+showBtn.TextColor3 = Color3.new(1, 1, 1)
+showBtn.Font = Enum.Font.GothamBold
+showBtn.TextSize = 30
+showBtn.Visible = false
+showBtn.Parent = screenGui
+
+local circle = Instance.new("UICorner")
+circle.CornerRadius = UDim.new(1, 0)
+circle.Parent = showBtn
+
+-- Function to give weapon
+local function GiveWeapon(weaponName)
+	local weapon = VenderWeapons:FindFirstChild(weaponName)
+	if weapon then
+		local clone = weapon:Clone()
+		clone.Parent = LocalPlayer.Backpack
+	end
+end
+
+-- Create weapon buttons
+for _, weapon in pairs(VenderWeapons:GetChildren()) do
+	local btn = Instance.new("TextButton")
+	btn.Size = UDim2.new(1, -10, 0, 35)
+	btn.Text = weapon.Name
+	btn.BackgroundColor3 = Color3.fromRGB(50, 50, 50)
+	btn.TextColor3 = Color3.new(1, 1, 1)
+	btn.Font = Enum.Font.Gotham
+	btn.TextSize = 16
+	btn.Parent = scrollingFrame
+
+	local btnCorner = Instance.new("UICorner")
+	btnCorner.CornerRadius = UDim.new(0, 6)
+	btnCorner.Parent = btn
+
+	btn.MouseButton1Click:Connect(function()
+		GiveWeapon(weapon.Name)
+	end)
+end
+
+-- Hide logic
+hideBtn.MouseButton1Click:Connect(function()
+	frame.Visible = false
+	showBtn.Visible = true
+end)
+
+-- Show logic
+showBtn.MouseButton1Click:Connect(function()
+	frame.Visible = true
+	showBtn.Visible = false
+end)
